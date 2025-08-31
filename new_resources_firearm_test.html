@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>총기 현황 - DASMS</title>
+  <style>
+    /* main_page_new.html의 스타일 변수 및 기본 구조 복사 */
+    :root {
+      --body-bg: #1F2B24;
+      --main-content-bg: #2F3B33;
+      --text-color: #E6E6E6;
+      --sidebar-bg: #26362C;
+      --sidebar-hover: #3A4A3F;
+      --active-menu-item: #4C9A2A;
+      --border-color: #4A5C50;
+      --brown-accent: #7D5A3D;
+      --brown-text-contrast: #F0E6D2;
+    }
+    body{
+      font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+      background-color:var(--main-content-bg);
+      color:var(--text-color);
+      display:flex;flex-direction:column;min-height:100vh;margin:0;overflow-x:hidden;
+    }
+    .main-header{width:100%;display:flex;justify-content:center;background-color:var(--sidebar-bg);border-bottom:1px solid var(--border-color);}
+    .header-container{width:100%;max-width:1200px;display:flex;align-items:center;padding:20px 4vw;}
+    .flex-spacer{flex-grow:1;}
+    .logo-container{font-size:1.8em;font-weight:bold;color:var(--active-menu-item);flex-shrink:0;display:flex;align-items:center;gap:10px;text-decoration:none;cursor:pointer;transition:color .3s ease;}
+    .logo-container:hover{color:#5CD130;}
+    .logo-container img.logo-image{max-height:40px;width:auto;display:block;}
+    .logo-container span{line-height:1;}
+    .main-header .welcome-info{text-align:center;display:flex;flex-direction:column;}
+    .main-header .welcome-text{font-size:1.5em;color:var(--brown-accent);margin-bottom:5px;white-space:nowrap;}
+    .main-header .system-status{font-size:.9em;color:rgba(230,230,230,.6);white-space:nowrap;}
+    .main-header .logout-button{padding:10px 20px;background-color:var(--brown-accent);color:var(--brown-text-contrast);border:none;border-radius:5px;cursor:pointer;text-decoration:none;font-weight:bold;transition:background-color .3s ease,transform .2s ease;flex-shrink:0;}
+    .main-header .logout-button:hover{background-color:#6a4c33;transform:scale(1.05);}
+
+    /* 상세 페이지 콘텐츠 스타일 */
+    .main-content{flex-grow:1;padding:2em 3em;overflow-y:auto;display:flex;flex-direction:column;align-items:center;}
+    .page-container{width:100%;max-width:1200px;margin-top:20px;background-color:var(--sidebar-bg);border:1px solid var(--border-color);border-radius:10px;padding:25px;box-shadow:0 4px 10px rgba(0,0,0,.3);}
+    .section-title{color:var(--active-menu-item);font-size:1.8em;border-bottom:2px solid var(--border-color);padding-bottom:10px;margin-bottom:20px;}
+    .dashboard-summary{display:flex;justify-content:space-around;text-align:center;background-color:var(--main-content-bg);border-radius:8px;padding:15px;margin-bottom:20px;}
+    .summary-item{display:flex;flex-direction:column;align-items:center;}
+    .summary-item .value{font-size:2em;font-weight:bold;color:var(--brown-accent);}
+    .summary-item .label{font-size:.9em;color:rgba(230,230,230,.7);}
+
+    /* 검색/필터 영역 */
+    .controls{display:flex;gap:15px;margin-bottom:20px;flex-wrap:wrap;}
+    .controls input,.controls select,.controls button{
+      background-color:var(--main-content-bg);border:1px solid var(--border-color);color:var(--text-color);padding:8px 12px;border-radius:5px;
+    }
+    .controls input::placeholder{color:rgba(230,230,230,.5);}
+    .controls button{background-color:var(--active-menu-item);cursor:pointer;transition:background-color .2s ease;}
+    .controls button:hover{background-color:#3f7b20;}
+
+    /* 테이블 스타일 */
+    .table-container-scroll{width:100%;overflow-x:auto;}
+    .modern-table{width:100%;border-collapse:collapse;font-size:.9em;text-align:left;white-space:nowrap;}
+    .modern-table thead tr{background-color:var(--brown-accent);color:var(--brown-text-contrast);text-align:left;}
+    .modern-table th,.modern-table td{padding:12px 15px;border:1px solid var(--border-color);}
+    .modern-table th{cursor:pointer;position:relative;}
+    .modern-table th:hover{background-color:#6a4c33;}
+    .modern-table th .sort-icon{margin-left:8px;font-size:.8em;vertical-align:super;}
+    .modern-table tbody tr{border-bottom:1px solid var(--border-color);}
+    .modern-table tbody tr:nth-of-type(even){background-color:rgba(230,230,230,.05);}
+    .modern-table tbody tr:hover{background-color:var(--sidebar-hover);}
+    .status-badge{display:inline-block;padding:5px 10px;border-radius:12px;font-size:.8em;font-weight:bold;}
+    .status-badge.불출{background-color:#E67E22;color:#fff;}
+    .status-badge.불입{background-color:#27AE60;color:#fff;}
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <div class="header-container">
+      <a href="main_page_new.html" class="logo-container">
+        <img src="logo.png" alt="AAMS 로고" class="logo-image"/>
+        <span>AAMS</span>
+      </a>
+      <div class="flex-spacer"></div>
+      <div class="welcome-info">
+        <div class="welcome-text">관리자님 환영합니다!</div>
+        <div class="system-status">현재 시스템 상태: 안정적</div>
+      </div>
+      <div class="flex-spacer"></div>
+      <a href="index.html" class="logout-button">로그아웃</a>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <div class="page-container">
+      <h2 class="section-title">총기 현황</h2>
+
+      <div class="dashboard-summary">
+        <div class="summary-item">
+          <span class="value" id="total-firearms-count">0</span>
+          <span class="label">총 총기 재원</span>
+        </div>
+        <div class="summary-item">
+          <span class="value" id="dispatch-count">0</span>
+          <span class="label">현재 불출 중</span>
+        </div>
+        <div class="summary-item">
+          <span class="value" id="returned-count">0</span>
+          <span class="label">현재 불입</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="search-input" placeholder="총기 번호, 소유자 검색..." style="flex-grow:1"/>
+        <select id="status-filter">
+          <option value="">-- 상태별 필터 --</option>
+          <option value="불출">불출</option>
+          <option value="불입">불입</option>
+        </select>
+        <button id="search-button">검색</button>
+      </div>
+
+      <div class="table-container-scroll">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <!-- 선택 체크박스 헤더는 스크립트에서 맨 앞에 주입 -->
+              <th data-column-index="0">소유자<span class="sort-icon"></span></th>
+              <th data-column-index="1">계급<span class="sort-icon"></span></th>
+              <th data-column-index="2">군번<span class="sort-icon"></span></th>
+              <th data-column-index="3">부대<span class="sort-icon"></span></th>
+              <th data-column-index="4">보직<span class="sort-icon"></span></th>
+              <th data-column-index="5">총기 종류<span class="sort-icon"></span></th>
+              <th data-column-index="6">총기 번호<span class="sort-icon"></span></th>
+              <th data-column-index="7">보관함<span class="sort-icon"></span></th>
+              <th data-column-index="8">상태<span class="sort-icon"></span></th>
+              <th data-column-index="9">최근 변동<span class="sort-icon"></span></th>
+              <th data-column-index="10">비고<span class="sort-icon"></span></th>
+            </tr>
+          </thead>
+          <tbody id="firearms-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ===== DOM refs =====
+      const tableBody    = document.getElementById('firearms-table-body');
+      const searchInput  = document.getElementById('search-input');
+      const statusFilter = document.getElementById('status-filter');
+      const searchButton = document.getElementById('search-button');
+      const tableHeaders = document.querySelectorAll('.modern-table th');
+
+      // ===== API BASE =====
+      // 필요 시 window.API_BASE를 다른 페이지에서 주입 가능
+      const API_BASE = (window.API_BASE || 'https://aams-api.onrender.com').trim();
+
+      // ===== state =====
+      let fetchedRows = [];   // 서버 rows (id, owner_*, firearm_*)
+      let viewRows    = [];   // 화면 표시용
+      let owners      = [];   // [{id,name,rank,unit,position,military_id}]
+      const selectedIds = new Set();
+      let sortOrder   = {};   // {columnIndex: 'asc'|'desc'}
+      let editMode    = null; // 'add'|'edit'|null
+      let editingId   = null;
+
+      // ===== utils =====
+      function formatDate(iso) {
+        if (!iso) return '';
+        try { return new Date(iso).toISOString().slice(0,16).replace('T',' '); }
+        catch { return String(iso).slice(0,16).replace('T',' '); }
+      }
+      function getHeaderByIndex(idx) {
+        return document.querySelector(`.modern-table th[data-column-index="${idx}"]`);
+      }
+      function statusBadge(td, value) {
+        const s = document.createElement('span');
+        s.classList.add('status-badge');
+        if (value === '불출') s.classList.add('불출'); else s.classList.add('불입');
+        s.textContent = value;
+        td.appendChild(s);
+      }
+      function ensureNoActiveEdit() {
+        if (editMode) { alert('현재 편집 중입니다. 저장 또는 취소 후 진행하세요.'); return false; }
+        return true;
+      }
+
+      // ===== header: select column =====
+      function addSelectColumnHeader() {
+        const theadRow = document.querySelector('.modern-table thead tr');
+        if (!theadRow) return;
+        if (theadRow.firstElementChild && theadRow.firstElementChild.classList?.contains('select-col')) return;
+        const th = document.createElement('th');
+        th.classList.add('select-col');
+        th.style.width = '44px';
+        const selAll = document.createElement('input');
+        selAll.type = 'checkbox';
+        selAll.id = 'select-all';
+        selAll.addEventListener('change', () => {
+          const allChecks = tableBody.querySelectorAll('input.row-select[type="checkbox"]');
+          selectedIds.clear();
+          allChecks.forEach(cb => {
+            cb.checked = selAll.checked;
+            const rid = cb.getAttribute('data-id');
+            if (selAll.checked) selectedIds.add(rid);
+          });
+          updateSelectedCount();
+        });
+        th.appendChild(selAll);
+        theadRow.insertBefore(th, theadRow.firstElementChild);
+      }
+
+      // ===== under search: CRUD controls =====
+      function addCrudControls() {
+        const controlsWrap = document.querySelector('.controls');
+        if (!controlsWrap) return;
+        const tools = document.createElement('div');
+        tools.className = 'controls';
+        tools.id = 'crud-controls';
+
+        const btnAdd    = document.createElement('button'); btnAdd.textContent    = '추가';   btnAdd.addEventListener('click', startAdd);
+        const btnEdit   = document.createElement('button'); btnEdit.textContent   = '수정';   btnEdit.addEventListener('click', startEdit);
+        const btnSave   = document.createElement('button'); btnSave.textContent   = '저장';   btnSave.addEventListener('click', saveChanges);
+        const btnCancel = document.createElement('button'); btnCancel.textContent = '취소';   btnCancel.addEventListener('click', cancelEditing);
+        const btnDel    = document.createElement('button'); btnDel.textContent    = '삭제';   btnDel.addEventListener('click', deleteSelected);
+
+        const selectedInfo = document.createElement('span');
+        selectedInfo.id = 'selected-count';
+        selectedInfo.style.marginLeft = '10px';
+        selectedInfo.style.opacity = '0.8';
+        selectedInfo.textContent = '선택: 0';
+
+        tools.appendChild(btnAdd);
+        tools.appendChild(btnEdit);
+        tools.appendChild(btnSave);
+        tools.appendChild(btnCancel);
+        tools.appendChild(btnDel);
+        tools.appendChild(selectedInfo);
+
+        controlsWrap.parentNode.insertBefore(tools, controlsWrap.nextSibling);
+      }
+
+      function updateSelectedCount() {
+        const span = document.getElementById('selected-count');
+        if (span) span.textContent = `선택: ${selectedIds.size}`;
+        const selAll = document.getElementById('select-all');
+        if (selAll) {
+          const totalChecks = tableBody.querySelectorAll('input.row-select').length;
+          selAll.checked = (selectedIds.size > 0 && selectedIds.size === totalChecks);
+          selAll.indeterminate = (selectedIds.size > 0 && selectedIds.size < totalChecks);
+        }
+      }
+
+      // ===== render =====
+      function rowToArray(item) {
+        return [
+          item.owner_name ?? '',
+          item.owner_rank ?? '',
+          item.owner_military_id ?? '',
+          item.owner_unit ?? '',
+          item.owner_position ?? '',
+          item.firearm_type ?? '',
+          item.firearm_number ?? '',
+          item.storage_locker ?? '',
+          item.status ?? '',
+          formatDate(item.last_change),
+          item.notes ?? ''
+        ];
+      }
+
+      function renderTableFromObjects(objs) {
+        tableBody.innerHTML = '';
+        objs.forEach(item => {
+          const tr = document.createElement('tr');
+
+          // select checkbox
+          const tdSel = document.createElement('td');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'row-select';
+          cb.setAttribute('data-id', String(item.id));
+          cb.addEventListener('change', () => {
+            const id = String(item.id);
+            if (cb.checked) selectedIds.add(id); else selectedIds.delete(id);
+            updateSelectedCount();
+          });
+          tdSel.appendChild(cb);
+          tr.appendChild(tdSel);
+
+          // data cells
+          const arr = rowToArray(item);
+          arr.forEach((cellData, index) => {
+            const td = document.createElement('td');
+            if (index === 8) statusBadge(td, String(cellData));
+            else td.textContent = String(cellData);
+            tr.appendChild(td);
+          });
+
+          tableBody.appendChild(tr);
+        });
+        updateSelectedCount();
+      }
+
+      // ===== sort/filter =====
+      function applyFilterSort() {
+        const searchTerm = (searchInput.value || '').toLowerCase();
+        const selectedStatus = statusFilter.value;
+
+        let filtered = fetchedRows.filter(it => {
+          const status = it.status || '';
+          const text = [
+            it.owner_name, it.owner_rank, it.owner_military_id, it.owner_unit, it.owner_position,
+            it.firearm_type, it.firearm_number, it.storage_locker, it.notes
+          ].map(v => (v ?? '').toString().toLowerCase()).join(' ');
+          return text.includes(searchTerm) && (selectedStatus === '' || status === selectedStatus);
+        });
+
+        let col = null;
+        for (const k in sortOrder) { col = parseInt(k); break; }
+        if (col !== null && !isNaN(col)) {
+          filtered.sort((a, b) => {
+            let av, bv;
+            switch (col) {
+              case 0: av=a.owner_name||'';        bv=b.owner_name||''; break;
+              case 1: av=a.owner_rank||'';        bv=b.owner_rank||''; break;
+              case 2: av=a.owner_military_id||''; bv=b.owner_military_id||''; break;
+              case 3: av=a.owner_unit||'';        bv=b.owner_unit||''; break;
+              case 4: av=a.owner_position||'';    bv=b.owner_position||''; break;
+              case 5: av=a.firearm_type||'';      bv=b.firearm_type||''; break;
+              case 6: av=a.firearm_number||'';    bv=b.firearm_number||''; break;
+              case 7: av=a.storage_locker||'';    bv=b.storage_locker||''; break;
+              case 8: av=a.status||'';            bv=b.status||''; break;
+              case 9: av=Date.parse(a.last_change||'')||0; bv=Date.parse(b.last_change||'')||0; break;
+              case 10: av=a.notes||'';            bv=b.notes||''; break;
+              default: av=''; bv='';
+            }
+            if (col === 9) return sortOrder[col]==='asc' ? av-bv : bv-av;
+            if (av < bv) return sortOrder[col]==='asc' ? -1 : 1;
+            if (av > bv) return sortOrder[col]==='asc' ? 1 : -1;
+            return 0;
+          });
+        }
+
+        viewRows = filtered;
+        renderTableFromObjects(viewRows);
+        updateCounts(viewRows.map(rowToArray));
+      }
+
+      function updateCounts(arrRows) {
+        const total = arrRows.length;
+        const dispatching = arrRows.filter(r => r[8] === '불출').length;
+        const returned   = arrRows.filter(r => r[8] === '불입').length;
+        document.getElementById('total-firearms-count').textContent = String(total);
+        document.getElementById('dispatch-count').textContent       = String(dispatching);
+        document.getElementById('returned-count').textContent       = String(returned);
+      }
+
+      function sortTable(columnIndex) {
+        sortOrder[columnIndex] = sortOrder[columnIndex] === 'asc' ? 'desc' : 'asc';
+        document.querySelectorAll('.sort-icon').forEach(icon => icon.textContent = '');
+        applyFilterSort();
+        const header = getHeaderByIndex(columnIndex);
+        if (header) {
+          const icon = header.querySelector('.sort-icon');
+          if (icon) icon.textContent = sortOrder[columnIndex] === 'asc' ? '▲' : '▼';
+        }
+      }
+
+      // ===== events =====
+      searchButton.addEventListener('click', applyFilterSort);
+      searchInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') applyFilterSort(); });
+      statusFilter.addEventListener('change', applyFilterSort);
+      tableHeaders.forEach(header => {
+        header.addEventListener('click', () => {
+          const idxAttr = header.getAttribute('data-column-index');
+          if (idxAttr === null) return;
+          const col = parseInt(idxAttr);
+          if (!isNaN(col)) sortTable(col);
+        });
+      });
+
+      // ===== CRUD helpers (inputs/selects) =====
+      function makeInput(type='text', value=''){ const i=document.createElement('input'); i.type=type; i.value=value??''; i.style.width='100%'; return i; }
+      function makeSelectStatus(value='불입'){
+        const s=document.createElement('select'); s.style.width='100%';
+        s.innerHTML='<option value="불출">불출</option><option value="불입">불입</option>';
+        s.value = value || '불입'; return s;
+      }
+      function makeOwnerSelect(selectedId=null){
+        const s=document.createElement('select'); s.style.width='100%';
+        s.innerHTML='<option value="">-- 소유자 선택 --</option>';
+        owners.forEach(o=>{
+          const opt=document.createElement('option');
+          opt.value = String(o.id);
+          opt.textContent = `${o.name} (${o.rank}, ${o.unit}, ${o.position}, ${o.military_id})`;
+          s.appendChild(opt);
+        });
+        if (selectedId) s.value = String(selectedId);
+        return s;
+      }
+
+      function buildEditableRow(data, isNew=false){
+        const tr=document.createElement('tr');
+        const tdSel=document.createElement('td'); const dis=document.createElement('input'); dis.type='checkbox'; dis.disabled=true; tdSel.appendChild(dis); tr.appendChild(tdSel);
+
+        // owner select + 표시용 4칸
+        const tdOwner=document.createElement('td'); const selOwner=makeOwnerSelect(data?.owner_id||null); tdOwner.appendChild(selOwner); tr.appendChild(tdOwner);
+        const tdRank=document.createElement('td'); tdRank.textContent = data?.owner_rank || ''; tr.appendChild(tdRank);
+        const tdMil =document.createElement('td'); tdMil.textContent  = data?.owner_military_id || ''; tr.appendChild(tdMil);
+        const tdUnit=document.createElement('td'); tdUnit.textContent = data?.owner_unit || ''; tr.appendChild(tdUnit);
+        const tdPos =document.createElement('td'); tdPos.textContent  = data?.owner_position || ''; tr.appendChild(tdPos);
+
+        // firearm inputs
+        const tdType=document.createElement('td'); const inType=makeInput('text', data?.firearm_type||''); tdType.appendChild(inType); tr.appendChild(tdType);
+        const tdNum =document.createElement('td'); const inNum =makeInput('text', data?.firearm_number||''); tdNum.appendChild(inNum); tr.appendChild(tdNum);
+        const tdLoc =document.createElement('td'); const inLoc =makeInput('text', data?.storage_locker||''); tdLoc.appendChild(inLoc); tr.appendChild(tdLoc);
+        const tdStat=document.createElement('td'); const selStat=makeSelectStatus(data?.status||'불입'); tdStat.appendChild(selStat); tr.appendChild(tdStat);
+        const tdChg =document.createElement('td'); tdChg.textContent = data?.last_change ? formatDate(data.last_change) : ''; tr.appendChild(tdChg);
+        const tdNote=document.createElement('td'); const inNote=makeInput('text', data?.notes||''); tdNote.appendChild(inNote); tr.appendChild(tdNote);
+
+        selOwner.addEventListener('change', ()=>{
+          const o = owners.find(x => String(x.id)===selOwner.value);
+          tdRank.textContent = o ? (o.rank||'') : '';
+          tdMil.textContent  = o ? (o.military_id||'') : '';
+          tdUnit.textContent = o ? (o.unit||'') : '';
+          tdPos.textContent  = o ? (o.position||'') : '';
+        });
+
+        tr._editRefs={ selOwner, inType, inNum, inLoc, selStat, inNote };
+        tr._isNew=isNew; tr._id = data?.id ?? null; return tr;
+      }
+
+      function startAdd(){
+        if (!ensureNoActiveEdit()) return;
+        editMode='add'; editingId=null;
+        const tr=buildEditableRow({}, true);
+        tableBody.insertBefore(tr, tableBody.firstChild);
+      }
+
+      function startEdit(){
+        if (!ensureNoActiveEdit()) return;
+        if (selectedIds.size !== 1){ alert('수정할 행을 하나만 선택하세요.'); return; }
+        editMode='edit';
+        const id = Array.from(selectedIds)[0]; editingId = id;
+        const target = fetchedRows.find(r => String(r.id)===String(id));
+        if (!target){ alert('선택한 항목을 찾을 수 없습니다.'); editMode=null; editingId=null; return; }
+        renderTableFromObjects(viewRows);
+        const idx = viewRows.findIndex(r => String(r.id)===String(id));
+        if (idx < 0){ alert('표시 목록에서 항목을 찾을 수 없습니다.'); editMode=null; editingId=null; return; }
+        const editTr = buildEditableRow(target, false);
+        tableBody.replaceChild(editTr, tableBody.children[idx]);
+      }
+
+      function collectEditData(tr){
+        const { selOwner, inType, inNum, inLoc, selStat, inNote } = tr._editRefs;
+        const payload = {
+          owner_id: selOwner.value ? parseInt(selOwner.value,10) : null,
+          firearm_type: inType.value.trim(),
+          firearm_number: inNum.value.trim(),
+          storage_locker: inLoc.value.trim(),
+          status: selStat.value,
+          notes: inNote.value.trim(),
+        };
+        const req = ['owner_id','firearm_type','firearm_number','storage_locker','status'];
+        for (const k of req){ if (!payload[k]) throw new Error(`필수값 누락: ${k}`); }
+        return payload;
+      }
+
+      async function saveChanges(){
+        if (!editMode){ alert('저장할 변경이 없습니다.'); return; }
+        if (!confirm('저장하시겠습니까?')) return;
+        const editTr = Array.from(tableBody.children).find(tr => tr._editRefs);
+        if (!editTr){ alert('편집 중인 행을 찾지 못했습니다.'); editMode=null; editingId=null; return; }
+        try{
+          const payload = collectEditData(editTr);
+          let res;
+          if (editMode === 'add'){
+            res = await fetch(`${API_BASE}/api/firearms`, {
+              method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+            });
+          }else{
+            if (!editingId) throw new Error('수정 대상 ID가 없습니다.');
+            res = await fetch(`${API_BASE}/api/firearms/${editingId}`, {
+              method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+            });
+          }
+          if (!res.ok){ const t=await res.text(); throw new Error(`저장 실패: ${res.status} ${t}`); }
+          alert('저장 완료되었습니다.');
+          location.reload();
+        }catch(e){
+          console.error(e); alert(`저장 중 오류: ${e.message}`);
+        }finally{
+          editMode=null; editingId=null;
+        }
+      }
+
+      function cancelEditing(){
+        const editTr = Array.from(tableBody.children).find(tr => tr._editRefs);
+        if (!editMode && !editTr){ alert('취소할 편집이 없습니다.'); return; }
+        if (editMode === 'edit'){ renderTableFromObjects(viewRows); }
+        if (editTr && editTr.parentNode){ editTr.parentNode.removeChild(editTr); }
+        selectedIds.clear();
+        const allChecks = tableBody.querySelectorAll('input.row-select');
+        allChecks.forEach(cb => cb.checked=false);
+        const selAllEl = document.getElementById('select-all');
+        if (selAllEl){ selAllEl.checked=false; selAllEl.indeterminate=false; }
+        editMode=null; editingId=null;
+        updateSelectedCount();
+      }
+
+      async function deleteSelected(){
+        if (selectedIds.size < 1){ alert('삭제할 행을 선택하세요.'); return; }
+        if (!confirm(`선택한 ${selectedIds.size}건을 삭제하시겠습니까?`)) return;
+        try{
+          for (const id of Array.from(selectedIds)){
+            const res = await fetch(`${API_BASE}/api/firearms/${id}`, { method:'DELETE' });
+            if (!res.ok){ const t=await res.text(); throw new Error(`삭제 실패 (${id}): ${res.status} ${t}`); }
+          }
+          alert('삭제 완료되었습니다.');
+          location.reload();
+        }catch(e){
+          console.error(e); alert(`삭제 중 오류: ${e.message}`);
+        }
+      }
+
+      // ===== data load =====
+      async function fetchOwners(){
+        const res = await fetch(`${API_BASE}/api/personnel`, { method:'GET' });
+        if (!res.ok) throw new Error('소유자 목록 불러오기 실패');
+        owners = await res.json();
+        owners = owners.map(o => ({ id:o.id, name:o.name, rank:o.rank, unit:o.unit, position:o.position, military_id:o.military_id }));
+      }
+
+      async function fetchFirearms(){
+        try{
+          const res = await fetch(`${API_BASE}/api/firearms`, { method:'GET' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          fetchedRows = await res.json();
+          viewRows = [...fetchedRows];
+          renderTableFromObjects(viewRows);
+          updateCounts(viewRows.map(rowToArray));
+        }catch(err){
+          console.error('총기 현황 불러오기 실패:', err);
+          tableBody.innerHTML='';
+          const tr=document.createElement('tr');
+          const td=document.createElement('td');
+          td.colSpan=12; td.textContent='총기 데이터를 불러오지 못했습니다. 네트워크 또는 API 설정(API_BASE)을 확인하세요.';
+          tr.appendChild(td); tableBody.appendChild(tr);
+          document.getElementById('total-firearms-count').textContent='0';
+          document.getElementById('dispatch-count').textContent='0';
+          document.getElementById('returned-count').textContent='0';
+        }
+      }
+
+      // ===== init =====
+      addSelectColumnHeader();
+      addCrudControls();
+      // 편집시 owner 드롭다운 필요 → 소유자 먼저
+      fetchOwners().then(fetchFirearms);
+
+      // 헤더 클릭 정렬: 마지막에 바인딩(중복 방지)
+      tableHeaders.forEach(header => {
+        header.addEventListener('click', () => {
+          const idxAttr = header.getAttribute('data-column-index');
+          if (idxAttr === null) return;
+          const col = parseInt(idxAttr);
+          if (!isNaN(col)) sortTable(col);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

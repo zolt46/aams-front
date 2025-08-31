@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DASMS 대시보드 - 사용자</title>
+    <style>
+        :root {
+            --body-bg: #1F2B24;
+            --main-content-bg: #2F3B33;
+            --text-color: #E6E6E6;
+            --sidebar-bg: #26362C;
+            --sidebar-hover: #3A4A3F;
+            --active-menu-item: #4C9A2A;
+            --border-color: #4A5C50;
+            --brown-accent: #7D5A3D;
+            --brown-text-contrast: #F0E6D2;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--main-content-bg);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        .main-header {
+            width: 100%;
+            display: flex;
+            justify-content: center; /* 내부 컨테이너를 가운데로 정렬 */
+            background-color: var(--sidebar-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .header-container {
+            width: 100%;
+            max-width: 1200px; /* 원하는 최대 너비 설정 */
+            display: flex;
+            align-items: center;
+            padding: 20px 4vw;
+        }
+        /* 간격을 자동으로 채워주는 새로운 클래스 추가 */
+        .flex-spacer {
+            flex-grow: 1;
+        }
+        .main-header .logo-container {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--active-menu-item);
+            flex-shrink: 0;
+            display: flex; /* 내부 요소들을 가로로 정렬하기 위해 flexbox 사용 */
+            align-items: center; /* 세로 중앙 정렬 */
+            gap: 10px; /* 이미지와 텍스트 사이의 간격 */
+        }
+        .logo-container img.logo-image {
+            max-height: 40px; /* 로고 이미지의 최대 높이 */
+            width: auto;     /* 가로 비율 유지 */
+            display: block; /* img가 인라인 요소이므로 블록으로 변경하여 정렬 용이하게 함 */
+        }
+        .logo-container span {
+            line-height: 1; /* 텍스트의 높이를 이미지와 맞추기 위해 조정 */
+        }
+        .main-header .welcome-info {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .main-header .welcome-text {
+            font-size: 1.5em;
+            color: var(--brown-accent);
+            margin-bottom: 5px;
+            white-space: nowrap;
+        }
+        .main-header .system-status {
+            font-size: 0.9em;
+            color: rgba(230, 230, 230, 0.6);
+            white-space: nowrap;
+        }
+        .main-header .logout-button {
+            padding: 10px 20px;
+            background-color: var(--brown-accent);
+            color: var(--brown-text-contrast);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            flex-shrink: 0;
+        }
+        .main-header .logout-button:hover {
+            background-color: #6a4c33;
+            transform: scale(1.05);
+        }
+        .main-content {
+            flex-grow: 1;
+            padding: 2em 3em;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .dashboard-summary {
+            width: 100%;
+            max-width: 1000px;
+            background-color: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        .dashboard-summary h3 {
+            font-size: 1.6em;
+            color: var(--brown-accent);
+            margin-bottom: 15px;
+        }
+        .dashboard-summary p {
+            font-size: 1em;
+            color: var(--text-color);
+            line-height: 1.5;
+        }
+        .menu-section {
+            width: 100%;
+            max-width: 1000px;
+            margin-bottom: 40px;
+        }
+        .menu-section-title {
+            font-size: 1.8em;
+            color: var(--active-menu-item);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 15px;
+            padding: 0;
+        }
+        .menu-item {
+            background-color: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-color);
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            background-color: var(--sidebar-hover);
+        }
+        .menu-item .icon {
+            width: 50px;
+            height: 50px;
+            background-color: var(--brown-accent);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+            color: var(--brown-text-contrast);
+            font-size: 1.8em;
+            transition: transform 0.2s ease;
+        }
+        .menu-item:hover .icon {
+            transform: scale(1.1);
+        }
+        .menu-item .menu-title {
+            font-size: 1.0em;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+        .menu-item .menu-description {
+            font-size: 0.75em;
+            color: rgba(230, 230, 230, 0.7);
+        }
+        @media (max-width: 768px) {
+            .main-header {
+                flex-wrap: wrap;
+            }
+            .header-container {
+                flex-direction: column;
+                justify-content: center;
+            }
+            .main-header .welcome-info {
+                align-items: center;
+                text-align: center;
+                margin-top: 10px;
+            }
+        }
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 1em;
+            }
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            }
+            .dashboard-summary p {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-container">
+            <div class="logo-container">
+                <img src="logo.png" alt="AAMS 로고" class="logo-image">
+                <span>AAMS</span>
+            </div>
+            <div class="flex-spacer"></div>
+            <div class="welcome-info">
+                <div class="welcome-text">사용자님 환영합니다!</div>
+                <div class="system-status">현재 시스템 상태: 안정적</div>
+            </div>
+            <div class="flex-spacer"></div>
+            <a href="index.html" class="logout-button">로그아웃</a>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <div class="dashboard-summary">
+            <h3>대시보드 요약</h3>
+            <p>오늘 신청 내역: <strong>3건</strong> | 승인 대기 중: <strong>1건</strong> | 긴급 알림: <strong>1건</strong></p>
+        </div>
+
+        <div class="menu-section">
+            <h3 class="menu-section-title">신청 및 승인</h3>
+            <div class="menu-grid">
+                <a href="#" class="menu-item" data-page-id="management_return">
+                    <div class="icon">↩️</div>
+                    <div class="menu-title">반납 신청</div>
+                    <div class="menu-description">장비 반납 요청</div>
+                </a>
+                <a href="#" class="menu-item" data-page-id="management_dispatch">
+                    <div class="icon">➡️</div>
+                    <div class="menu-title">불출 신청</div>
+                    <div class="menu-description">장비 불출 요청</div>
+                </a>
+                <a href="#" class="menu-item" data-page-id="management_breakdown">
+                    <div class="icon">📋</div>
+                    <div class="menu-title">내역</div>
+                    <div class="menu-description">신청/승인 내역 조회</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
